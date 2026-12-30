@@ -1,6 +1,6 @@
 import type { Matrix } from '../../matrix/types/Matrix';
 import type { MatrixAlgorithm } from '../interfaces/MatrixAlgorithm';
-import { addStep, assertInverseInput, copy, makeInverseResult, singularResult, validateInverseInput } from './shared';
+import { addStep, addVerificationStep, assertInverseInput, copy, isFiniteMatrix, makeInverseResult, singularResult, validateInverseInput } from './shared';
 import { verifyInverse } from './verifyInverse';
 import type { InverseInput, InverseResult } from './types';
 
@@ -62,12 +62,17 @@ export const gaussJordanInverseAlgorithm: MatrixAlgorithm<InverseInput, InverseR
 
     const inverse = augmented.map((row) => row.slice(size));
     const finalAugmented = snapshot();
+    if (!isFiniteMatrix(inverse)) {
+      const warnings = ['Row operations overflowed the finite number range; no inverse is returned.'];
+      const result = singularResult('gauss-jordan', input, steps, intermediates, warnings, 'The inverse entries exceeded the finite JavaScript number range. Rescale the matrix before retrying.');
+      return { value: result, solution: result.solution };
+    }
     addStep(steps, 'inverse-extraction', 'Extract the inverse block', 'The left block is the identity, so the right block is A⁻¹.', finalAugmented, inverse, '[I | A⁻¹] → A⁻¹', { size });
     intermediates.push(copy(inverse));
     const verification = verifyInverse(input.matrix, inverse, tolerance);
     const warnings: string[] = [];
     if (!verification.leftMatchesIdentity || !verification.rightMatchesIdentity) warnings.push('The computed inverse did not satisfy both identity checks within the configured tolerance.');
-    addStep(steps, 'inverse-verification', 'Verify both multiplication orders', `A·A⁻¹ ${verification.leftMatchesIdentity ? '≈ I' : 'did not match I'} and A⁻¹·A ${verification.rightMatchesIdentity ? '≈ I' : 'did not match I'} within tolerance ${tolerance}.`, inverse, verification.leftProduct!, 'Check A·A⁻¹ and A⁻¹·A against I', { leftMatchesIdentity: verification.leftMatchesIdentity, rightMatchesIdentity: verification.rightMatchesIdentity, tolerance });
+    addVerificationStep(steps, inverse, verification, tolerance);
     const result = makeInverseResult('gauss-jordan', input.matrix, inverse, steps, intermediates, warnings, `Gauss-Jordan row operations reduced [A | I] to [I | A⁻¹]. Both multiplication orders were independently checked.`, verification);
     return { value: result, solution: result.solution };
   },

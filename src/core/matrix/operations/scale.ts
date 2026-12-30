@@ -1,11 +1,11 @@
 import type { Matrix } from '../types/Matrix';
 import { MatrixError } from '../errors/MatrixError';
-import { assertValidMatrix, makeSolution } from './helpers';
+import { assertFiniteResult, assertValidMatrix, makeSolution } from './helpers';
 
 export function scaleMatrix(matrix: Matrix, scalar: number): Matrix {
   assertValidMatrix(matrix);
   if (!Number.isFinite(scalar)) throw new MatrixError('Scalar must be a finite number.', 'INVALID_SCALAR');
-  return matrix.map((row) => row.map((value) => value * scalar));
+  return assertFiniteResult(matrix.map((row) => row.map((value) => value * scalar)));
 }
 
 export function scaleMatrixWithSolution(matrix: Matrix, scalar: number) {

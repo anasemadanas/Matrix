@@ -1,0 +1,11 @@
+import { determinantRegistry } from '../../../core/algorithms/determinant/registry';
+import { inverseRegistry } from '../../../core/algorithms/inverse/registry';
+import { rowReductionRegistry } from '../../../core/algorithms/row-reduction/registry';
+import type { CalculatorRunner } from './types';
+
+export const registeredAlgorithmRunners: Readonly<Record<string, CalculatorRunner>> = {
+  determinant: ({ matrixA, method, title }) => { const algorithm = determinantRegistry.get(method); if (!algorithm) throw new Error('Selected determinant algorithm is unavailable.'); const result = algorithm.execute({ matrix: matrixA }).value; return { title, value: result.value, original: result.originalMatrix, solution: result.solution, warnings: result.warnings, metadata: [`Method: ${algorithm.descriptor.name}`] }; },
+  inverse: ({ matrixA, method, title }) => { const algorithm = inverseRegistry.get(method); if (!algorithm) throw new Error('Selected inverse algorithm is unavailable.'); const result = algorithm.execute({ matrix: matrixA }).value; return { title, matrix: result.inverseMatrix, original: result.originalMatrix, solution: result.solution, warnings: result.warnings, metadata: [`Method: ${algorithm.descriptor.name}`, `A·A⁻¹ verified: ${result.verification.leftMatchesIdentity ? 'Yes' : 'No'}`, `A⁻¹·A verified: ${result.verification.rightMatchesIdentity ? 'Yes' : 'No'}`] }; },
+  'row-reduction': ({ matrixA, method, title }) => { const algorithm = rowReductionRegistry.get(method); if (!algorithm) throw new Error('Selected row-reduction algorithm is unavailable.'); const result = algorithm.execute({ matrix: matrixA }).value; return { title, matrix: result.matrix, original: matrixA, solution: result.solution, metadata: [`Rank: ${result.rank}`, `Pivot columns: ${result.pivotColumns.map((column) => column + 1).join(', ') || 'none'}`, `Method: ${algorithm.descriptor.name}`] }; },
+  rank: ({ matrixA, title }) => { const result = rowReductionRegistry.get('row-reduction.rref')!.execute({ matrix: matrixA }).value; return { title, value: result.rank, matrix: result.matrix, original: matrixA, solution: result.solution, metadata: [`Pivot columns: ${result.pivotColumns.map((column) => column + 1).join(', ') || 'none'}`] }; },
+};

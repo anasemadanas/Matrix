@@ -10,13 +10,34 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+test-results
+playwright-report
 *.local
+
+# Local environment files; keep the placeholder template public.
+.env
+.env.*
+!.env.example
+
+# Temporary and generated development files
+*.tmp
+*.temp
+*~
+.#*
+.cache/
+.vite/
+.turbo/
+coverage/
+blob-report/
+playwright/.cache/
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
+Desktop.ini
 *.suo
 *.ntvs*
 *.njsproj

@@ -26,6 +26,10 @@ describe('characteristic polynomial and eigenvalues', () => {
     expect(result.approximation).toBe(true);
   });
 
+  it('rejects eigenvalues that overflow the finite numeric range', () => {
+    expect(() => calculateEigenAnalysis({ matrix: [[1e308, 0], [0, 1e308]] }, 'characteristic-polynomial')).toThrow(/finite numeric range|overflow/i);
+  });
+
   it('supports 2×2 matrices with complex eigenvalues and complex eigenvectors', () => {
     const matrix = [[0, -1], [1, 0]];
     const result = calculateEigenAnalysis({ matrix }, 'characteristic-polynomial');

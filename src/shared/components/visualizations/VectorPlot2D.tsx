@@ -1,0 +1,5 @@
+export function VectorPlot2D({ vector, label = '2D vector' }: { readonly vector: readonly number[]; readonly label?: string }) {
+  if (vector.length !== 2) return null;
+  const magnitude = Math.max(Math.abs(vector[0]!), Math.abs(vector[1]!), 1); const scale = 62 / magnitude; const x = 90 + vector[0]! * scale; const y = 90 - vector[1]! * scale;
+  return <figure className="vector-plot"><svg viewBox="0 0 180 180" role="img" aria-label={`${label} (${vector[0]}, ${vector[1]})`}><defs><marker id="vector-arrowhead" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="currentColor" /></marker></defs><path className="plot-axis" d="M18 90H162 M90 162V18" /><path className="plot-vector" d={`M90 90L${x} ${y}`} markerEnd="url(#vector-arrowhead)" /><circle cx="90" cy="90" r="2.5" /><text x="148" y="84">x</text><text x="96" y="24">y</text></svg><figcaption>{label} · ({Number(vector[0]!.toPrecision(5))}, {Number(vector[1]!.toPrecision(5))})</figcaption></figure>;
+}

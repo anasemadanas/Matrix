@@ -42,6 +42,9 @@ describe('vector validation and arithmetic', () => {
     expect(scaleVector([2, 3], 0).value).toEqual([0, 0]);
     expect(() => scaleVector([1], Number.POSITIVE_INFINITY)).toThrow(VectorError);
   });
+  it('reports non-finite results caused by arithmetic overflow', () => {
+    expect(() => vectorOperationRegistry.get('vector.scale')!.execute({ vectors: [[1e308]], scalar: 2 })).toThrow(/non-finite result/i);
+  });
 
   it('calculates dot and 3D cross products', () => {
     expect(dotProduct([1, 3, -5], [4, -2, -1]).value).toBe(3);

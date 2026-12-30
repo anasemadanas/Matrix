@@ -125,6 +125,10 @@ describe('REF and RREF algorithms', () => {
     expect(() => refAlgorithm.execute({ matrix: [[1]], tolerance: Number.NaN })).toThrow(MatrixError);
   });
 
+  it('rejects non-finite row-reduction results caused by overflow', () => {
+    expect(() => refAlgorithm.execute({ matrix: [[1, 1e308], [2, -1e308]] })).toThrow(/finite numeric range/i);
+  });
+
   it('records row-operation snapshots that chain from input to final output', () => {
     const input = [[0, 2], [4, 6]];
     const value = rrefAlgorithm.execute({ matrix: input }).value;

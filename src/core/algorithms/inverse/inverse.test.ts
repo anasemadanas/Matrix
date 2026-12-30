@@ -75,6 +75,14 @@ describe('inverse algorithms', () => {
     }
   });
 
+  it('returns a warning instead of an infinite inverse when reciprocal values overflow', () => {
+    for (const algorithm of methods) {
+      const result = algorithm.execute({ matrix: [[1e-309]], tolerance: 0 }).value;
+      expect(result.inverseMatrix).toBeNull();
+      expect(result.warnings.join(' ')).toMatch(/overflow/i);
+    }
+  });
+
   it('rejects non-square matrices with a clear validation message', () => {
     for (const algorithm of methods) {
       const input = { matrix: [[1, 2, 3], [4, 5, 6]] };

@@ -91,6 +91,9 @@ export function calculateEigenAnalysis(input: EigenInput, method: EigenvalueMeth
     if (!converged) warnings.push(`Shifted QR iteration did not fully converge within ${input.maxIterations ?? 2000} iterations; remaining diagonal/block values are approximations.`);
   }
 
+  if (eigenvalues.some((value) => !Number.isFinite(value.real) || !Number.isFinite(value.imaginary))) {
+    throw new EigenError('Eigenvalue calculation exceeded the finite numeric range.');
+  }
   const grouped = groupEigenvalues(eigenvalues, tolerance);
   const eigenpairs: EigenResult['eigenpairs'][number][] = [];
   for (const group of grouped) {

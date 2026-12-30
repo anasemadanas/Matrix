@@ -26,7 +26,7 @@ export const identity = (size: number): number[][] => Array.from({ length: size 
 
 export function maxResidual(left: Matrix, right: Matrix): number {
   if (left.length !== right.length || left.some((row, index) => row.length !== right[index]?.length)) return Number.POSITIVE_INFINITY;
-  return left.reduce((maximum, row, rowIndex) => row.reduce((max, value, columnIndex) => Math.max(max, Math.abs(value - right[rowIndex]![columnIndex]!)), maximum), 0);
+  return left.reduce((maximum, row, rowIndex) => row.reduce((max, value, columnIndex) => { const delta = Math.abs(value - right[rowIndex]![columnIndex]!); return Number.isFinite(delta) ? Math.max(max, delta) : Number.POSITIVE_INFINITY; }, maximum), 0);
 }
 
 export function verifyProduct(left: Matrix, right: Matrix, expected: Matrix, tolerance: number): { verified: boolean; residual: number } {

@@ -65,6 +65,10 @@ describe('fundamental operations', () => {
     expect(scaleMatrix([[-2, 0.5]], -2)).toEqual([[4, -1]]);
     expect(() => scaleMatrix([[1]], Number.NaN)).toThrow(/finite number/);
   });
+  it('rejects arithmetic overflow instead of returning invalid matrices', () => {
+    expect(() => addMatrices([[1e308]], [[1e308]])).toThrow(/non-finite value/i);
+    expect(() => scaleMatrix([[1e308]], 2)).toThrow(/non-finite value/i);
+  });
 
   it('transposes rectangular, row, and column matrices', () => {
     expect(transposeMatrix([[1, 2, 3], [-4, 5, 6]])).toEqual([[1, -4], [2, 5], [3, 6]]);

@@ -2,7 +2,7 @@ import type { Matrix } from '../../matrix/types/Matrix';
 import { transposeMatrix } from '../../matrix/operations/transpose';
 import type { MatrixAlgorithm } from '../interfaces/MatrixAlgorithm';
 import { cofactorExpansionAlgorithm } from '../determinant/cofactorExpansionAlgorithm';
-import { addStep, assertInverseInput, copy, makeInverseResult, singularResult, validateInverseInput } from './shared';
+import { addStep, addVerificationStep, assertInverseInput, copy, isFiniteMatrix, makeInverseResult, singularResult, validateInverseInput } from './shared';
 import { verifyInverse } from './verifyInverse';
 import type { InverseInput, InverseResult } from './types';
 
@@ -55,11 +55,16 @@ export const adjugateInverseAlgorithm: MatrixAlgorithm<InverseInput, InverseResu
     intermediates.push(copy(cofactorMatrix), copy(adjugate));
     addStep(steps, 'inverse-cofactor', 'Transpose the cofactor matrix', 'The adjugate is the transpose of the cofactor matrix.', cofactorMatrix, adjugate, 'adj(A) = Cᵀ', { size });
     const inverse = adjugate.map((row) => row.map((value) => value / determinant));
+    if (!isFiniteMatrix(inverse)) {
+      const warning = 'Adjugate division overflowed the finite number range; no inverse is returned.';
+      const result = singularResult('adjugate', input, steps, intermediates, [...warnings, warning], 'The inverse entries exceeded the finite JavaScript number range. Rescale the matrix before retrying.');
+      return { value: result, solution: result.solution };
+    }
     intermediates.push(copy(inverse));
     addStep(steps, 'inverse-extraction', 'Divide the adjugate by the determinant', `Divide every adjugate entry by det(A) = ${determinant}.`, adjugate, inverse, `A⁻¹ = adj(A) / ${determinant}`, { determinant });
     const verification = verifyInverse(input.matrix, inverse, tolerance);
     if (!verification.leftMatchesIdentity || !verification.rightMatchesIdentity) warnings.push('The computed inverse did not satisfy both identity checks within the configured tolerance.');
-    addStep(steps, 'inverse-verification', 'Verify both multiplication orders', `A·A⁻¹ ${verification.leftMatchesIdentity ? '≈ I' : 'did not match I'} and A⁻¹·A ${verification.rightMatchesIdentity ? '≈ I' : 'did not match I'} within tolerance ${tolerance}.`, inverse, verification.leftProduct!, 'Check A·A⁻¹ and A⁻¹·A against I', { leftMatchesIdentity: verification.leftMatchesIdentity, rightMatchesIdentity: verification.rightMatchesIdentity, tolerance });
+    addVerificationStep(steps, inverse, verification, tolerance);
     const result = makeInverseResult('adjugate', input.matrix, inverse, steps, intermediates, warnings, `A⁻¹ = adj(A) / det(A) = adj(A) / ${determinant}. Cofactors were calculated from their minors and the adjugate is Cᵀ.`, verification);
     return { value: result, solution: result.solution };
   },

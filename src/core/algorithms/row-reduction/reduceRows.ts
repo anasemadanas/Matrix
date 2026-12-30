@@ -73,5 +73,8 @@ export function reduceRows(input: RowReductionInput, options: ReductionOptions):
     pivotRow += 1;
   }
 
+  if (matrix.some((row) => row.some((value) => !Number.isFinite(value)))) {
+    throw new MatrixError('Row reduction exceeded the finite numeric range.', 'NUMERIC_OVERFLOW');
+  }
   return { matrix: snapshot(), rank: pivotColumns.length, pivotColumns, solution: { steps } };
 }

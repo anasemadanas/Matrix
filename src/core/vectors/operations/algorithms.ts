@@ -53,7 +53,10 @@ function definition(def: Definition): VectorOperationAlgorithm {
       const errors = validateDefinition(def, input);
       if (errors.length) throw new VectorError(errors.join(' '), 'INVALID_VECTOR');
       const calculated = def.calculate(input.vectors, input);
-      return { value: def.output(calculated.value), solution: calculated.solution };
+      const value = def.output(calculated.value);
+      const components = value.kind === 'vector' ? value.value : value.kind === 'angle' ? [value.value.radians, value.value.degrees] : value.kind === 'scalar' ? [value.value] : [];
+      if (components.some((component) => !Number.isFinite(component))) throw new VectorError('The operation produced a non-finite result; rescale the inputs.', 'NUMERIC_OVERFLOW');
+      return { value, solution: calculated.solution };
     },
   };
 }

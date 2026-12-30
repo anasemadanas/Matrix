@@ -1,7 +1,7 @@
 import type { Matrix } from '../../matrix/types/Matrix';
 import type { MatrixAlgorithm } from '../interfaces/MatrixAlgorithm';
 import { luDeterminantAlgorithm } from '../determinant/luDeterminantAlgorithm';
-import { addStep, assertInverseInput, copy, makeInverseResult, singularResult, validateInverseInput } from './shared';
+import { addStep, addVerificationStep, assertInverseInput, copy, isFiniteMatrix, makeInverseResult, singularResult, validateInverseInput } from './shared';
 import { verifyInverse } from './verifyInverse';
 import type { InverseInput, InverseResult } from './types';
 
@@ -51,12 +51,17 @@ export const luInverseAlgorithm: MatrixAlgorithm<InverseInput, InverseResult> = 
     }
 
     const inverseMatrix = copy(inverse);
+    if (!isFiniteMatrix(inverseMatrix)) {
+      const warnings = ['Forward or backward substitution overflowed the finite number range; no inverse is returned.'];
+      const result = singularResult('lu-decomposition', input, steps, intermediates, warnings, 'The inverse entries exceeded the finite JavaScript number range. Rescale the matrix before retrying.');
+      return { value: result, solution: result.solution };
+    }
     intermediates.push(inverseMatrix);
     addStep(steps, 'inverse-extraction', 'Assemble inverse columns', 'Each solved vector x is the corresponding column of A⁻¹ because A·x = eⱼ.', input.matrix, inverseMatrix, 'A⁻¹ = [x₁ x₂ … xₙ]', { size });
     const verification = verifyInverse(input.matrix, inverseMatrix, tolerance);
     const warnings: string[] = [];
     if (!verification.leftMatchesIdentity || !verification.rightMatchesIdentity) warnings.push('The computed inverse did not satisfy both identity checks within the configured tolerance.');
-    addStep(steps, 'inverse-verification', 'Verify both multiplication orders', `A·A⁻¹ ${verification.leftMatchesIdentity ? '≈ I' : 'did not match I'} and A⁻¹·A ${verification.rightMatchesIdentity ? '≈ I' : 'did not match I'} within tolerance ${tolerance}.`, inverseMatrix, verification.leftProduct!, 'Check A·A⁻¹ and A⁻¹·A against I', { leftMatchesIdentity: verification.leftMatchesIdentity, rightMatchesIdentity: verification.rightMatchesIdentity, tolerance });
+    addVerificationStep(steps, inverseMatrix, verification, tolerance);
     const result = makeInverseResult('lu-decomposition', input.matrix, inverseMatrix, steps, intermediates, warnings, 'For each identity column eⱼ, forward substitution solves L·y = P·eⱼ and backward substitution solves U·x = y. The solution vectors form A⁻¹.', verification);
     return { value: result, solution: result.solution };
   },

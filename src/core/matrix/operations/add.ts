@@ -1,9 +1,9 @@
 import type { Matrix } from '../types/Matrix';
-import { assertSameDimensions, makeSolution } from './helpers';
+import { assertFiniteResult, assertSameDimensions, makeSolution } from './helpers';
 
 export function addMatrices(left: Matrix, right: Matrix): Matrix {
   assertSameDimensions(left, right);
-  return left.map((row, i) => row.map((value, j) => value + right[i]![j]!));
+  return assertFiniteResult(left.map((row, i) => row.map((value, j) => value + right[i]![j]!)));
 }
 
 export function addMatricesWithSolution(left: Matrix, right: Matrix) {

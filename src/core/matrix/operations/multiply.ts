@@ -1,11 +1,11 @@
 import type { Matrix } from '../types/Matrix';
 import { MatrixError } from '../errors/MatrixError';
-import { assertValidMatrix, makeSolution } from './helpers';
+import { assertFiniteResult, assertValidMatrix, makeSolution } from './helpers';
 
 export function multiplyMatrices(left: Matrix, right: Matrix): Matrix {
   assertValidMatrix(left); assertValidMatrix(right);
   if (left[0]!.length !== right.length) throw new MatrixError('The left matrix column count must equal the right matrix row count.', 'DIMENSION_MISMATCH');
-  return left.map((row) => right[0]!.map((_, column) => row.reduce((sum, value, k) => sum + value * right[k]![column]!, 0)));
+  return assertFiniteResult(left.map((row) => right[0]!.map((_, column) => row.reduce((sum, value, k) => sum + value * right[k]![column]!, 0))));
 }
 
 export function multiplyMatricesWithSolution(left: Matrix, right: Matrix) {

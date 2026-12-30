@@ -35,6 +35,19 @@ describe('matrix decompositions', () => {
       const result = svdAlgorithm.execute({ matrix: a }).value; expect(result.success).toBe(true); expect(residual(a, multiplyMatrices(multiplyMatrices(result.u, result.sigma), transposeMatrix(result.v)))).toBeLessThan(1e-7);
     }
   });
+  it('keeps SVD rotations stable for very large finite entries', () => {
+    const result = svdAlgorithm.execute({ matrix: [[1e200, 1e200], [1e200, -1e200]] }).value;
+    expect(result.success).toBe(true);
+    expect(result.singularValues[0]! / 1e200).toBeCloseTo(Math.SQRT2);
+    const gram = multiplyMatrices(transposeMatrix(result.u), result.u);
+    expect(residual(gram, [[1, 0], [0, 1]])).toBeLessThan(1e-9);
+  });
+  it('records bounded sweep snapshots for larger SVD inputs', () => {
+    const matrix = Array.from({ length: 12 }, (_, row) => Array.from({ length: 12 }, (_, column) => row === column ? row + 1 : (row + column) / 30));
+    const result = svdAlgorithm.execute({ matrix }).value;
+    expect(result.solution.steps.length).toBeLessThanOrEqual(result.sweeps);
+    expect(result.solution.steps.every((step) => step.operationType === 'svd-sweep')).toBe(true);
+  });
 });
 
 describe('matrix analysis', () => {

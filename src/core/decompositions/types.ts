@@ -1,7 +1,7 @@
 import type { Matrix } from '../matrix/types/Matrix';
 import type { Solution } from '../solutions/models/SolutionStep';
 
-export interface DecompositionInput { readonly matrix: Matrix; readonly tolerance?: number; readonly maxIterations?: number; }
+export interface DecompositionInput { readonly matrix: Matrix; readonly tolerance?: number; readonly maxIterations?: number; readonly onProgress?: (progress: { readonly stage: string; readonly completed: number; readonly total: number }) => void; }
 
 interface DecompositionBase { readonly original: Matrix; readonly intermediateMatrices: readonly Matrix[]; readonly solution: Solution; readonly warnings: readonly string[]; readonly explanation: string; readonly verified: boolean; readonly maxResidual: number; }
 
