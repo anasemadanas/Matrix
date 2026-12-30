@@ -124,7 +124,7 @@ Phase 21 — Smart Mathematical Input, Contextual Hints & Beginner-Friendly UX. 
 
 ## Step 23 checkpoint — GitHub and Cloudflare staging preparation (2026-12-30)
 
-- Current Git state: branch `main` tracks configured `origin/main`; both resolve to the same inspected commit, with zero ahead/behind. 95 worktree entries remain. GitHub reports the remote is public. Owner authorized commit/push and confirmed license attribution, but did not choose to publish new changes publicly or authorize a visibility change. Prepare a local commit only; wait for visibility choice before pushing.
+- Current Git state: branch `main` tracks configured `origin/main`. GitHub reports the remote is public. The owner authorized commit/push and confirmed license attribution; local release-preparation commit `e8383bb` was created. It is pending push while the owner chooses whether to publish the new work publicly or authorize changing repository visibility. No deployment occurred.
 - Existing artifacts were inventoried (36 files: screenshots, PDFs, CSV/JSON/Markdown/TeX/text fixtures). Previous pattern-based scans found no secret or private-path matches. Preserve the files; review individually before any staging.
 - License attribution and current commit author metadata were confirmed by the owner. No Cloudflare account integration capable of deploying this Git repository is available in this environment. No actual staging/production URL is configured.
 - Cloudflare Pages config remains `main`, `npm run build`, `dist`, Node 22.12.0, no backend/database/server compute. Local production behavior is covered by previous preview E2E evidence; no live Cloudflare behavior has been verified.

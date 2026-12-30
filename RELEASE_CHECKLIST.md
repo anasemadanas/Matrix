@@ -56,7 +56,7 @@ Current status: **READY WITH DOCUMENTED LIMITATIONS** for continued staging revi
 
 ## GitHub repository preparation
 
-- [x] `main` tracks the configured `origin/main`; local `main` and remote `main` are synchronized at the inspected commit. GitHub currently reports this remote as **public**.
+- [x] `main` tracks the configured `origin/main`. It was synchronized at first inspection; a local release-preparation commit is now ahead and pending push. GitHub reports the remote is **public**.
 - [x] Existing `.gitignore` covers dependencies, build output, local environments, temporary files, test caches, Playwright output, editor files, and OS files. `.env.example` is a blank placeholder template and is allowed by the ignore rules.
 - [x] Preserved `artifacts/` (36 Phase 16 sample exports, screenshots, and fixtures). It is not ignored; review its contents before staging. Vite does not copy it to `dist/`.
 - [x] Pattern-based secret scan of tracked files, working files, and available history found no matches. `npm audit` reported zero vulnerabilities.
