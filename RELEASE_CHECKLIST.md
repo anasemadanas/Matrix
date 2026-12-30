@@ -62,6 +62,7 @@ Current status: **READY WITH DOCUMENTED LIMITATIONS** for continued staging revi
 - [x] Pattern-based secret scan of tracked files, working files, and available history found no matches. `npm audit` reported zero vulnerabilities.
 - [x] Owner confirmed the existing MIT license attribution and current commit author metadata are correct for publication.
 - [ ] Choose whether to make the existing GitHub repository private or explicitly approve publishing these changes to the currently public repository. No visibility change or push has occurred.
+- [ ] Before pushing `main`, check whether a Cloudflare Pages project is already connected to this repository. A push can trigger an automatic production deployment; obtain explicit deployment authorization before any push that would deploy.
 - [ ] Review all existing modified and untracked files, especially `artifacts/`, before staging. Only stage the intended project state.
 - [x] Owner explicitly authorized creating a commit and pushing `main`; local commit preparation is authorized.
 - [ ] Push only after repository visibility/publication scope is confirmed. Verify the CI run in GitHub Actions.

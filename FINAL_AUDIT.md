@@ -92,6 +92,7 @@ Phase 21 implementation is complete with the manual-check limitations above. Exi
 - No Cloudflare integration is available and there is no actual deployment URL. Pages config is documented as branch `main`, build `npm run build`, output `dist`, Node 22.12.0, no backend/database/server compute. No staging or live behavior has been claimed.
 - Initial staging must use a non-production preview with Access protection and a checked `X-Robots-Tag: noindex` response. Configure `VITE_SITE_URL` with that real staging HTTPS origin and verify generated sitemap, canonical/OG/structured-data URLs, and private-route exclusions. Configure production separately after an approved origin exists.
 - Step 23 remains incomplete pending owner choice on public repository visibility and a push. Step 24 (live production audit) cannot begin until an authorized deployment exists. See `RELEASE_CHECKLIST.md`.
+- A push to `main` may automatically deploy if a Pages project is already connected. Cloudflare account/project linkage could not be checked here; obtain explicit deployment authorization before any push that triggers production deployment.
 
 ## GitHub preparation audit (2026-12-30)
 
